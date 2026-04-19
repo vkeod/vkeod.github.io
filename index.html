@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>seongwoo@vkeod — ~</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:       #020503;
+    --bg-2:     #061209;
+    --bg-3:     #0a1a0d;
+    --fg:       #9cff9c;
+    --fg-hi:    #d4ffd4;
+    --fg-dim:   #4f8a52;
+    --fg-mute:  #2e5a32;
+    --amber:    #ffc66b;
+    --red:      #ff5a5a;
+    --blue:     #7cc7ff;
+    --rule:     rgba(156, 255, 156, 0.12);
+    --rule-hi:  rgba(156, 255, 156, 0.28);
+    --glow:     0 0 2px currentColor, 0 0 8px rgba(156, 255, 156, 0.35);
+    --glow-hi:  0 0 4px currentColor, 0 0 14px rgba(156, 255, 156, 0.6);
+    --crt:      'VT323', 'JetBrains Mono', monospace;
+    --mono:     'JetBrains Mono', ui-monospace, monospace;
+    --serif:    'Fraunces', Georgia, serif;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { height:100%; }
+  body {
+    font-family: var(--mono);
+    font-size: 14px;
+    line-height: 1.6;
+    background: #000;
+    color: var(--fg);
+    overflow: hidden;
+    height: 100vh;
+    height: 100dvh;
+    text-shadow: var(--glow);
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--fg); color: #000; }
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--fg-mute); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--fg-dim); }
+
+  /* ------- CRT cabinet ------- */
+  .crt {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background:
+      radial-gradient(ellipse at center, var(--bg-2) 0%, var(--bg) 60%, #000 100%);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .crt::before {
+    content:'';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(0,0,0,0.22) 0 1px,
+      transparent 1px 3px
+    );
+    pointer-events: none;
+    z-index: 10;
+  }
+  .crt::after {
+    content:'';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 110% 70% at center, transparent 55%, rgba(0,0,0,0.85) 100%);
+    pointer-events: none;
+    z-index: 9;
+  }
+  .flicker {
+    position: absolute; inset: 0;
+    background: rgba(156, 255, 156, 0.015);
+    pointer-events: none;
+    z-index: 8;
+    animation: flicker 0.15s infinite alternate;
+  }
+  @keyframes flicker {
+    from { opacity: 1; }
+    to   { opacity: 0.96; }
+  }
+  .beam {
+    position: absolute; left: 0; right: 0;
+    height: 100px;
+    background: linear-gradient(
+      180deg,
+      transparent 0%,
+      rgba(156, 255, 156, 0.04) 45%,
+      rgba(156, 255, 156, 0.08) 50%,
+      rgba(156, 255, 156, 0.04) 55%,
+      transparent 100%
+    );
+    pointer-events: none;
+    z-index: 7;
+    animation: sweep 12s linear infinite;
+  }
+  @keyframes sweep {
+    from { top: -120px; }
+    to   { top: 110%; }
+  }
+
+  /* ------- header ------- */
+  .head {
+    padding: 0.7rem 1.3rem;
+    border-bottom: 1px solid var(--rule);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--crt);
+    font-size: 1.25rem;
+    color: var(--fg-dim);
+    flex-shrink: 0;
+    letter-spacing: 0.08em;
+    z-index: 5;
+    position: relative;
+  }
+  .head .brand { color: var(--fg-hi); text-shadow: var(--glow-hi); }
+  .head .brand::before { content: '█ '; color: var(--fg); animation: blockblink 1.1s steps(1) infinite; }
+  @keyframes blockblink { 50% { opacity: 0; } }
+  .head .sys { color: var(--fg-dim); font-size: 1rem; }
+  .head .sys .ok { color: var(--fg); }
+
+  /* ------- stage ------- */
+  .stage {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    position: relative;
+    z-index: 5;
+  }
+  .stage-inner {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 1.8rem 1.4rem;
+  }
+
+  /* ------- prompt / input ------- */
+  .line { margin-bottom: 0.1rem; }
+  .prompt { user-select: none; }
+  .prompt .sigil  { color: var(--amber); margin-right: 0.4rem; }
+  .prompt .user   { color: var(--fg-hi); text-shadow: var(--glow-hi); }
+  .prompt .host   { color: var(--fg-dim); }
+  .prompt .cwd    { color: var(--blue); }
+  .prompt .end    { color: var(--fg); margin-right: 0.4rem; }
+  .cmd { color: var(--fg-hi); text-shadow: var(--glow-hi); }
+
+  .input-line {
+    display: flex; align-items: baseline; gap: 0.3rem;
+    margin-top: 0.25rem;
+  }
+  #cmd-input {
+    flex: 1;
+    outline: none;
+    font: inherit;
+    color: var(--fg-hi);
+    text-shadow: var(--glow-hi);
+    caret-color: var(--fg-hi);
+    white-space: pre;
+    min-width: 1px;
+    -webkit-user-modify: read-write-plaintext-only;
+    word-break: normal;
+  }
+  /* ------- output animation ------- */
+  .output {
+    padding: 0.4rem 0 1.6rem;
+    animation: bootfade 0.3s steps(4);
+  }
+  @keyframes bootfade {
+    0%   { opacity: 0; filter: blur(1.5px); }
+    100% { opacity: 1; filter: blur(0); }
+  }
+
+  /* ------- links ------- */
+  .output a {
+    color: var(--amber);
+    text-shadow: 0 0 4px currentColor, 0 0 10px rgba(255, 198, 107, 0.5);
+    text-decoration: none;
+    border-bottom: 1px dashed var(--amber);
+  }
+  .output a:hover { color: #fff; border-bottom-color: #fff; }
+
+  /* ------- file banner (CRT header for each cat) ------- */
+  .banner {
+    font-family: var(--crt);
+    font-size: 2.5rem;
+    line-height: 0.95;
+    color: var(--fg-hi);
+    text-shadow: var(--glow-hi);
+    letter-spacing: 0.06em;
+    margin-bottom: 0.1rem;
+  }
+  .banner .slash { color: var(--amber); text-shadow: 0 0 8px var(--amber); }
+
+  .subbanner {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    color: var(--fg-dim);
+    text-transform: uppercase;
+    margin-bottom: 1.2rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px dashed var(--rule-hi);
+  }
+  .subbanner .dot { color: var(--amber); margin: 0 0.5rem; }
+
+  /* ------- editorial body (for long-form cat output) ------- */
+  .prose {
+    font-family: var(--serif);
+    font-size: 1.08rem;
+    line-height: 1.65;
+    color: var(--fg-hi);
+    text-shadow: var(--glow);
+    max-width: 62ch;
+  }
+  .prose p { margin-bottom: 0.95rem; }
+  .prose em { color: var(--amber); font-style: italic; }
+  .prose strong { color: var(--fg-hi); font-weight: 500; }
+
+  .label {
+    display: block;
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--amber);
+    text-shadow: 0 0 4px var(--amber);
+    margin: 1.2rem 0 0.4rem;
+  }
+
+  .pull {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 1.4rem;
+    line-height: 1.35;
+    color: var(--fg-hi);
+    text-shadow: var(--glow-hi);
+    border-left: 2px solid var(--amber);
+    padding: 0.2rem 0 0.2rem 1rem;
+    margin: 1rem 0;
+  }
+
+  /* ------- ls (boot-style list) ------- */
+  .booklist {
+    font-family: var(--mono);
+    font-size: 0.9rem;
+  }
+  .booklist .row {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr auto;
+    gap: 1rem;
+    align-items: center;
+    padding: 0.5rem 0.6rem;
+    cursor: pointer;
+    border-left: 2px solid transparent;
+    transition: all 0.1s;
+  }
+  .booklist .row:hover {
+    background: rgba(156, 255, 156, 0.05);
+    border-left-color: var(--amber);
+  }
+  .booklist .row:hover .nm { color: var(--fg-hi); text-shadow: var(--glow-hi); }
+  .booklist .id { color: var(--amber); font-weight: 700; }
+  .booklist .nm { color: var(--fg); }
+  .booklist .nt {
+    font-family: var(--serif);
+    font-style: italic;
+    color: var(--fg-dim);
+    font-size: 0.9rem;
+    text-align: right;
+  }
+  .booklist .hidden .id { color: var(--fg-mute); }
+  .booklist .hidden .nm { color: var(--fg-dim); }
+
+  /* ------- kv ------- */
+  .kvbox {
+    border: 1px dashed var(--rule-hi);
+    padding: 0.9rem 1.2rem;
+    margin-top: 0.4rem;
+  }
+  .kv-rows > div {
+    display: grid;
+    grid-template-columns: 10rem 1fr;
+    padding: 0.45rem 0;
+    gap: 0.1rem 2rem;
+    align-items: baseline;
+  }
+  .kv-rows > div + div { border-top: 1px dashed var(--rule); }
+  .kv-rows .k {
+    color: var(--fg-dim);
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+  .kv-rows .v {
+    color: var(--fg-hi);
+    text-shadow: var(--glow);
+    font-family: var(--serif);
+    font-size: 1.02rem;
+  }
+
+  .big {
+    font-family: var(--crt);
+    font-size: 2rem;
+    line-height: 1.1;
+    color: var(--fg-hi);
+    text-shadow: var(--glow-hi);
+    margin: 0.5rem 0;
+    letter-spacing: 0.04em;
+  }
+
+  /* ------- avatar (braille) ------- */
+  .avatar {
+    display: block;
+    white-space: pre;
+    font-family: 'JetBrains Mono', 'Courier New', monospace;
+    font-size: 7.5px;
+    line-height: 1;
+    letter-spacing: 0;
+    color: var(--fg-hi);
+    text-shadow: var(--glow);
+    margin: 0.5rem 0 1rem;
+    overflow-x: auto;
+    max-width: 100%;
+  }
+
+  /* ------- status bar ------- */
+  .status {
+    padding: 0.45rem 1.3rem;
+    border-top: 1px solid var(--rule);
+    font-family: var(--crt);
+    font-size: 1.1rem;
+    color: var(--fg-dim);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    flex-shrink: 0;
+    display: flex;
+    justify-content: space-between;
+    z-index: 5;
+    position: relative;
+    align-items: center;
+  }
+  .status .dot {
+    display: inline-block;
+    width: 7px; height: 7px;
+    background: var(--fg);
+    box-shadow: 0 0 6px var(--fg);
+    border-radius: 50%;
+    margin-right: 0.4rem;
+    animation: blockblink 1.5s steps(1) infinite;
+  }
+  .status kbd {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: var(--fg);
+    background: var(--bg-3);
+    border: 1px solid var(--rule-hi);
+    padding: 1px 5px;
+    letter-spacing: 0.05em;
+    text-transform: lowercase;
+    margin: 0 1px;
+  }
+
+  /* ------- misc utilities ------- */
+  .err   { color: var(--red); text-shadow: 0 0 4px var(--red); }
+  .warn  { color: var(--amber); text-shadow: 0 0 4px var(--amber); }
+  .muted { color: var(--fg-dim); }
+  .mono  { font-family: var(--mono); }
+  .tag {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--amber);
+    border: 1px solid var(--amber);
+    padding: 1px 7px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-right: 0.4rem;
+  }
+
+  /* ------- matrix overlay ------- */
+  #matrix-overlay {
+    position: fixed; inset: 0;
+    background: #000;
+    z-index: 9999;
+    display: none;
+  }
+  #matrix-overlay.active { display: block; }
+  #matrix-overlay canvas { width: 100%; height: 100%; display: block; }
+  #matrix-overlay .esc-hint {
+    position: absolute;
+    bottom: 1rem; left: 50%;
+    transform: translateX(-50%);
+    color: var(--fg);
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    opacity: 0.7;
+    text-shadow: var(--glow);
+  }
+
+  /* ------- boot line style ------- */
+  .bootline {
+    color: var(--fg-dim);
+    font-size: 0.85rem;
+    margin-bottom: 0.08rem;
+    animation: bootfade 0.1s;
+  }
+  .bootline .ok { color: var(--fg); }
+  .bootline .ts { color: var(--fg-mute); }
+
+  @media (max-width: 640px) {
+    .stage-inner { padding: 1rem 0.9rem; }
+    .banner { font-size: 1.7rem; }
+    .kv-rows > div { grid-template-columns: 7rem 1fr; gap: 0.1rem 1.2rem; }
+    .kv-rows .v { font-size: 0.95rem; }
+    .prose { font-size: 1rem; }
+    .pull { font-size: 1.15rem; }
+    .head { font-size: 1rem; padding: 0.5rem 0.9rem; }
+    .head .sys { display: none; }
+    .status { padding: 0.4rem 0.9rem; font-size: 0.9rem; }
+    .avatar { font-size: 5px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="crt">
+  <div class="flicker"></div>
+  <div class="beam"></div>
+
+  <div class="head">
+    <div class="brand">vkeodOS 1.0</div>
+    <div class="sys"><span class="ok">MEM</span> · <span class="ok">NET</span> · <span class="ok">CRT</span></div>
+  </div>
+
+  <div class="stage" id="screen">
+    <div class="stage-inner">
+      <div id="history"></div>
+      <div class="input-line" id="inputLine">
+        <span class="prompt">
+          <span class="user">seongwoo</span><span class="host">@vkeod</span><span class="end">:</span><span class="cwd">~</span><span class="sigil">$</span>
+        </span>
+        <div id="cmd-input" contenteditable="plaintext-only" autocorrect="off" autocapitalize="off" spellcheck="false" translate="no"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="status">
+    <div><span class="dot"></span>READY</div>
+    <div><kbd>help</kbd> <kbd>ls</kbd> <kbd>ls -a</kbd> <kbd>cat</kbd></div>
+  </div>
+</div>
+
+<div id="matrix-overlay">
+  <canvas id="matrix-canvas"></canvas>
+  <div class="esc-hint">press any key to return</div>
+</div>
+
+<script>
+/* ============================================================
+   CONTENT · edit these blocks to update the site
+   ============================================================ */
+const FILES = {
+  // visible (shown by `ls`)
+  'about':     { id: '001', note: 'who I am',           hidden: false },
+  'research':  { id: '002', note: 'the one real thing', hidden: false },
+  'education': { id: '003', note: 'where I studied',    hidden: false },
+  'contact':   { id: '004', note: 'say hi',             hidden: false },
+};
+
+const BODIES = {
+  about: () => `
+    <div class="banner"><span class="slash">//</span> about</div>
+    <div class="subbanner">file 001 <span class="dot">·</span> who I am</div>
+    <div class="prose">
+      <p>Seongwoo. Freshman at Kyonggi University, <em>AI Computer Science</em>.</p>
+      <p>Before college, three years at <strong>Sunrin Internet High School</strong> in the security track.</p>
+      <p>Right now: into <em>AI research</em>, studying on my own.</p>
+    </div>
+  `,
+
+  research: () => `
+    <div class="banner"><span class="slash">//</span> research</div>
+    <div class="subbanner">file 002 <span class="dot">·</span> <span class="warn">in progress</span></div>
+    <div class="prose">
+      <p style="font-family:var(--serif); font-style:italic; font-size:1.2rem; line-height:1.35; color:var(--fg-hi); text-shadow:var(--glow-hi);">
+        비전-언어 모델에서의 TurboQuant KV 캐시 양자화 — 이론 가정 검증과 Downstream 성능 분석
+      </p>
+      <p class="muted">TurboQuant KV cache quantization on VLMs; checking the assumptions and measuring what actually breaks downstream.</p>
+      <p class="muted">Targeting KCC 2026 undergrad track.</p>
+    </div>
+  `,
+
+  education: () => `
+    <div class="banner"><span class="slash">//</span> education</div>
+    <div class="subbanner">file 003 <span class="dot">·</span> where I studied</div>
+    <div class="kvbox kv-rows">
+      <div>
+        <div class="k">2023 — 2025</div>
+        <div class="v">Sunrin Internet High School<br><span class="muted" style="font-family:var(--mono); font-size:0.82rem;">Information Security · 정보보호과</span></div>
+      </div>
+      <div>
+        <div class="k">2026 —</div>
+        <div class="v">Kyonggi University<br><span class="muted" style="font-family:var(--mono); font-size:0.82rem;">AI Computer Science · AI 컴퓨터공학부</span></div>
+      </div>
+    </div>
+  `,
+
+  contact: () => `
+    <div class="banner"><span class="slash">//</span> contact</div>
+    <div class="subbanner">file 004 <span class="dot">·</span> open channels</div>
+    <div class="kvbox kv-rows">
+      <div><div class="k">email</div>   <div class="v"><a href="mailto:vkeod2007@gmail.com">vkeod2007@gmail.com</a></div></div>
+      <div><div class="k">github</div>  <div class="v"><a href="https://github.com/vkeod" target="_blank" rel="noopener">github.com/vkeod</a></div></div>
+      <div><div class="k">blog</div>    <div class="v"><a href="https://velog.io/@aanti" target="_blank" rel="noopener">velog.io/@aanti</a></div></div>
+      <div><div class="k">discord</div> <div class="v">0x0902</div></div>
+    </div>
+  `,
+};
+
+/* renderers for command-only outputs (no longer in FILES) */
+function renderWhoami() {
+  return `
+    <div class="banner"><span class="slash">//</span> whoami</div>
+    <div class="subbanner">portrait <span class="dot">·</span> likeness debatable</div>
+    <div class="avatar">${BRAILLE_AVATAR}</div>
+    <p style="font-family:var(--serif); font-size:1.05rem; color:var(--fg-hi); text-shadow:var(--glow);">
+      Seongwoo · <em>seongwoo@vkeod</em>
+    </p>
+  `;
+}
+
+function renderFortune() {
+  const f = FORTUNES[Math.floor(Math.random() * FORTUNES.length)];
+  return `
+    <div class="banner"><span class="slash">//</span> fortune</div>
+    <div class="subbanner">run again for another</div>
+    <div class="pull" style="margin-top:1.5rem;">${f}</div>
+  `;
+}
+
+const FORTUNES = [
+  "premature optimization is the root of all evil. — Knuth",
+  "there are only two hard things in CS: cache invalidation, naming things, and off-by-one errors.",
+  "weeks of programming can save hours of planning.",
+  "the best error message is the one that never shows up.",
+  "code never lies, comments sometimes do.",
+  "to understand recursion, you must first understand recursion.",
+  "it works on my machine. ¯\\_(ツ)_/¯",
+  "if you think it's simple, then you have misunderstood the problem.",
+  "debugging is twice as hard as writing the code in the first place. therefore, if you write the code as cleverly as possible, you are, by definition, not smart enough to debug it. — Kernighan",
+  "rubber duck says: have you tried reading it out loud?",
+];
+
+/* Braille avatar (user-supplied). Kept as one long line-joined string. */
+const BRAILLE_AVATAR = [
+"⡀⠈⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+"⠀⠐⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠄",
+"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣀⣤⣤⣤⣤⣄⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣀⣤⣴⣾⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⣦⣤⣀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣠⣴⣾⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⣶⣶⣶⣶⣤⣤⣀⣀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣀⣤⣶⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⢿⡿⣿⠿⣿⢿⣿⣿⣿⣿⢻⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⣦⣄⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣀⣴⣾⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⡻⢏⣦⣿⣴⣷⣾⣶⣷⢞⡿⢿⢿⡿⣟⠿⡹⢏⡻⣟⠿⡻⣿⣿⣿⣿⣿⣿⣿⣦⣄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣤⣾⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠟⡥⢊⣼⣿⣿⣿⣿⣿⣿⣿⣿⣷⣝⢭⢻⣝⣧⣛⣭⢫⡕⣭⢻⣝⢯⣿⣿⣿⣿⣿⣿⣿⣿⣷⣄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣴⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⡣⢞⣾⣿⣿⣿⣿⣿⡿⣿⣿⠿⠟⣻⣿⣾⣿⣿⣿⣿⣖⡳⢾⣶⡽⢞⡳⣞⢿⣿⣿⣿⣿⣿⣿⣿⣿⣷⡄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡀⠀⠀⠀⠀⠀⢀⣴⣿⣿⣿⣿⢿⣷⢿⣿⣿⣿⣿⣿⣿⣿⣪⣵⣿⣿⣿⣿⣿⡿⠟⣛⣭⡴⠾⢻⣉⣥⠶⣟⣿⠿⣿⣿⣝⣯⡿⣿⣯⡝⣭⢶⡽⣿⣿⣿⣿⣿⣮⣿⣿⣿⣦⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠀⠀⠀⠀⣠⣿⣿⣿⢿⣟⡿⢛⣵⣿⣿⣿⣿⣿⣿⣋⣶⣿⣛⣩⣯⣵⣿⢿⡶⣿⠿⡷⣷⣿⣯⣽⡞⢛⣉⣤⣶⣻⣿⣿⡦⣏⢿⣿⣿⡳⣙⢎⡻⣿⣿⣿⣿⣿⣿⣿⣿⣿⣧⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣼⣿⡿⢏⢕⡵⢫⡔⣽⣿⣿⣿⣿⣿⢿⣵⣿⣿⣿⢯⡝⣭⢯⣽⣯⡟⣭⢺⣿⣯⢻⣭⢿⡿⣿⣯⣷⠛⢉⣁⣽⣿⣭⢻⡽⣿⣿⣭⢫⡵⣝⣿⣿⣿⣿⣿⣷⣽⢿⣿⣷⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢠⣾⣿⣻⢔⣣⢏⡴⣱⣾⣿⣿⣿⣿⣟⣵⣵⢟⣣⣾⢾⡳⣞⣷⣿⣿⡣⣛⣾⣿⣿⡵⣻⢜⡣⣞⣶⣿⣿⣿⣿⣩⣤⢿⣷⣙⢞⣿⣿⣷⡳⣟⡶⡻⣿⣿⣿⣾⣿⣯⣯⣻⣿⣷⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣰⣿⣿⠗⣭⢚⡵⣯⢾⡿⣻⣿⣿⣿⡿⣭⣾⣿⣿⣿⣯⢾⡵⣿⣿⣿⢫⡵⣽⣿⣿⣯⡗⣭⢾⡵⣯⣿⣿⣿⡕⣽⢿⣾⣟⣿⣭⢪⡽⣿⣿⣟⢯⡷⣭⢺⣿⣿⣿⣽⣿⡷⢎⢿⣿⣧⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣰⣿⡿⣧⢟⡵⣫⢞⣷⣿⣼⣿⣿⡿⣻⣾⣿⣿⣿⣿⢟⡶⣻⣼⣿⣿⠷⣣⢾⣿⣿⣟⡣⣛⢶⣿⢞⣽⣿⣿⣯⣞⡧⣻⣿⣿⣿⣿⡳⣞⣿⣿⣿⡳⣛⢾⣳⢿⣿⣿⣿⡻⣿⢯⣻⣿⣿⣇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠠⡤⣼⣿⣿⢮⡿⣫⢾⡵⣫⣷⣿⣿⣿⣿⢟⣽⢿⣿⣿⣿⡷⣫⠟⣽⣿⣿⣿⣻⡵⣿⣿⣿⢯⡕⣯⣾⣿⢫⣿⣿⣿⡷⣯⡟⡥⣿⣿⣿⣿⡵⢯⢿⣿⣿⡷⣯⠷⣽⢮⣻⣿⣿⣟⢿⡷⣵⢻⣿⣿⡆⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠸⣷⣿⣿⣷⣿⡟⣷⣿⠗⣳⣿⣿⣿⡿⣣⣿⣿⣿⣿⡟⣿⢝⡣⣿⣿⡟⣿⣷⣏⢼⣿⣿⣿⣻⡟⡧⣿⣿⣳⣿⣿⣿⢟⡣⣛⢜⣿⣿⣿⣿⢞⡳⣻⣿⣿⣟⣿⣗⢼⣧⣟⢿⣿⣿⡳⣟⢼⣳⣽⣿⣿⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⣿⡿⣯⣿⣗⣿⣿⣯⣾⣿⣿⣿⡿⢏⣾⣯⣿⣿⡏⣸⡧⢪⣷⣿⠏⢸⣟⣾⣯⣾⣿⣿⣿⡵⢾⢷⣿⣿⣽⣿⣿⣿⢮⡗⣭⢮⣿⣿⣿⣿⢮⡗⣿⣿⣿⣿⣿⣿⡯⣻⣮⠪⣿⣿⣷⣟⣾⡽⢮⣿⣿⣇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣼⣯⢾⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⢜⣿⣿⣿⣿⣟⣠⣿⡾⣻⣿⡿⡖⢸⣯⣿⣷⣿⣿⢻⣟⢜⣻⣽⣿⣿⣾⣿⣿⣿⡳⣟⣾⣛⣿⣿⣿⣿⣳⣟⣻⣿⣿⣿⣹⣿⣷⣽⣿⣝⢞⣿⣿⣷⣻⣞⡳⣛⣜⣿⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣴⣿⢞⣷⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⣹⢾⣿⣿⣿⣿⠛⢹⣯⢞⣹⣿⠃⠀⢸⡷⣿⣿⣿⡿⢸⣿⢮⣹⣯⣿⣿⣏⣿⣿⣿⡱⣯⡾⡹⢿⣿⣿⣿⡱⢎⢿⣿⣿⣿⣼⣿⣿⣯⣿⣿⣮⣻⣿⣿⣿⣿⡷⣝⣶⣻⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+"⠀⠀⠀⠀⠀⠀⠀⠀⣄⡀⠀⠀⢀⣀⣤⣤⡾⣿⣽⣿⣫⣿⣿⣿⣿⣿⣿⣿⣿⡿⣫⣟⣽⣿⣿⣿⣿⡟⠀⠘⣧⣫⣿⣿⠀⠀⠘⣿⣿⣿⣿⡇⠸⣿⡻⣽⣿⣿⣿⣷⣿⣿⢸⣟⡧⣛⣿⣿⣿⣿⣿⢜⡣⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣯⢎⢿⣿⣿⣿⣿⢾⣿⣼⣷⠀⠀⠀⠀⠀⠀⠀⠀⠀⣀⣀⠀⠀⠀⠀⠀⠀",
+"⠀⠀⠀⠀⠀⠀⠀⠀⠈⠛⠿⣿⣿⣯⡽⠿⠛⣫⣿⣽⣿⣿⣿⣿⣿⣿⣿⣿⡿⢯⡷⣯⣾⣧⣿⣿⣿⡇⠀⠀⣷⡱⣿⣿⠀⠀⠀⣿⣿⣿⣿⡇⠀⢻⣝⢼⣿⣿⣿⣿⣼⣿⡀⢿⡷⣽⢾⡽⣿⣿⣿⢮⡵⣟⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣯⡻⣿⣿⣿⣿⡧⣿⣯⣿⠀⠀⠀⠀⠀⠀⠀⠀⣾⡟⢿⣷⣶⣶⣤⠀⠀",
+"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣠⣾⢗⣻⣿⣿⣿⣿⣿⣿⣿⣯⣟⣽⣫⣝⣿⣿⣽⣿⣿⣿⡇⠀⠀⢿⣼⣿⣿⠀⠀⠀⢸⣿⣿⣿⣇⠀⠈⢿⣮⣿⣿⣿⣿⣯⣿⡇⠘⣿⢮⣻⣜⢿⣿⣿⢫⣝⣧⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣝⢾⣿⣿⣿⣿⣽⣿⣿⡇⠀⠀⠀⠀⠀⣴⡾⠿⠧⠀⠋⠀⣹⣿⠀⠀",
+"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣼⢿⣹⣿⣿⣿⣿⣿⣿⣿⡿⢏⡷⣯⠶⡵⢮⡿⠹⣿⡟⠻⣿⣇⣀⣀⣸⣾⣿⣿⡄⠀⠀⠀⠻⣿⣿⢿⡀⠀⠘⣷⣿⢿⣿⣿⣿⣿⣿⡀⠹⣷⣹⢮⡳⣿⣿⡱⢮⠶⣹⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣯⡳⣹⣿⣿⣿⣿⣿⣿⡇⠀⠀⠀⠀⠀⢿⣷⣤⡤⠀⣀⠙⢿⣷⠀⠀",
+"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣼⣣⢛⣽⣿⣿⣿⣿⣿⣫⣟⣽⣫⣝⣽⢻⣝⣿⡷⠖⠛⢿⡉⠉⠉⢹⡇⠙⠛⠻⠿⠟⠀⠀⠀⠀⠈⠻⣿⣷⡄⠀⠈⠻⢿⣿⣿⣿⣿⣿⣷⣄⠙⣿⡳⣛⣿⣿⣝⣫⣟⣭⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡙⡭⣿⣿⣿⡿⢿⣟⡗⠀⠀⠀⠀⠀⠀⠘⣿⣇⣰⣿⣷⡾⠟⠀⠀",
+"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠹⣷⣛⣾⣿⣿⠿⣻⢞⡷⣏⣾⣿⣿⡷⣹⣾⣏⣿⣶⣶⣾⣿⣿⣿⣻⣿⣶⣶⣶⣦⡀⠀⠀⠀⠀⠀⠀⠈⠉⠀⠀⠀⠀⠀⠉⠙⣻⣟⣻⠿⠿⣷⠘⢿⣮⣿⣿⢎⡷⣏⢶⣻⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣟⢾⣹⡿⢟⣼⡿⠛⣿⣦⣀⡀⠀⠀⠀⠀⠈⠙⠋⠁⠀⠀⠀⠀⠀",
+"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠹⣿⣿⣿⣇⣿⣿⢿⣹⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⢿⣿⣿⣿⣿⣿⡟⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠙⣿⠿⣿⣶⣾⡄⠀⠹⣿⣿⢿⡹⣿⢿⣿⣿⣿⣿⣿⡿⣿⣿⣿⣿⣿⣿⣿⢉⣾⡿⢿⡇⠀⢹⠿⠿⣿⣧⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢨⣿⡵⣯⠾⣽⣾⣿⣿⣿⣿⢏⣾⣿⣿⣿⡿⠋⠁⠀⠀⠀⠀⠀⠀⠈⠉⠉⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣀⣠⣴⣿⣤⣀⣼⠏⠙⠿⣶⣼⣿⢮⡕⣯⠿⡵⢿⣿⣿⣷⣓⢮⡻⣿⣿⣿⣿⣿⠸⣿⣄⣀⡀⠀⠀⣀⣴⣿⠇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣿⣻⣞⡧⣻⣾⣿⣿⣿⣿⢟⣿⣿⣿⣿⢉⠄⠀⠀⢀⡄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣠⣶⣄⣤⠀⠀⠀⠀⠀⠀⠀⠻⠿⠿⣿⣿⣿⣿⣷⣦⣄⡈⢻⣿⣳⣟⣿⣟⣜⣫⣻⣿⣿⣯⣾⣛⣟⢿⣿⣿⣷⣇⡉⣿⡏⠀⣰⡄⠈⢿⣷⣤⣴⣶⣶⣦⠀⠀⠀⠀⠀⠀⠀⠀",
+"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢻⣽⢮⣷⣿⣿⣿⣿⡿⣯⣿⣿⣿⣿⣿⠋⢀⡞⣠⠏⢠⡾⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠉⠘⠉⠉⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠙⠻⢿⣷⣮⣿⣿⣿⡵⢯⣿⣿⣿⣵⣭⢻⣿⣿⣷⣝⢯⡝⣿⣿⣿⣮⣇⠻⣷⣾⠿⣿⣧⠀⠈⢿⠋⠀⢨⣿⠀⠀⠀⠀⠀⠀⠀⠀",
+"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠹⣷⣽⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡟⢠⠏⣰⠋⠀⡼⠁⠀⠀⠀⢀⣤⣤⣤⣤⣤⣀⣀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠉⢻⣿⣿⣿⣞⡣⣻⣿⣿⣿⣿⣷⣯⣫⣟⣿⣻⣟⣧⣻⣿⣷⣝⣿⣿⢟⣵⡾⠿⠷⠄⠀⠀⠴⢿⣿⣤⡀⠀⠀⠀⠀⠀⠀",
+"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣴⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣹⣷⠏⣰⠃⠀⠜⠀⠀⠀⠀⠀⢰⣿⠁⠈⠉⠉⠙⠛⠛⠿⠷⢶⣶⣦⣤⣤⣤⣄⣀⠀⠀⠀⠀⠀⠀⡼⣠⠟⢈⡿⣿⣿⡷⣟⣿⣿⣿⣿⣿⣿⣿⣿⣯⡿⢎⡷⣹⢿⣿⣯⡷⣿⢸⣿⣄⣀⣀⡤⠀⢤⣀⡀⢈⣿⡇⠀⠀⠀⠀⠀⠀",
+"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣾⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣟⣾⣿⣠⡇⠀⠀⠀⠀⠀⠀⠀⠀⠈⣿⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠉⠉⠉⠙⠻⣷⡄⠀⠀⠀⡾⢱⠏⢠⡟⢀⣸⣿⣿⣧⢿⣿⣿⣿⣿⣿⣿⣿⣿⡿⣿⣟⣽⡫⣿⣿⢿⣿⣷⣝⣛⡻⣿⡇⠀⣸⣿⠿⠟⠛⠀⠀⠀⠀⠀⠀⠀",
+"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢠⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣫⣿⣿⣷⣄⠀⠀⠀⠀⠀⠀⠀⠀⠀⢿⡆⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢸⣿⠀⠀⠘⢡⡏⢠⡟⢀⡾⠁⠀⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⢿⣿⣿⡶⣹⣾⣷⣿⣿⣿⣿⣿⡇⠹⢿⣶⡿⠃⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢠⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣟⣵⣿⣿⣿⣿⣷⣄⠀⠀⠀⠀⠀⠀⠀⠈⣿⡄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣾⠃⠀⠀⠀⡾⢀⡞⠀⣼⠁⣴⢶⡿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣟⣿⣿⣿⣟⣵⣿⣿⣿⣿⣿⣿⣿⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢠⣿⣿⣿⣿⣿⣿⣿⡟⣿⣿⣿⣿⣿⡿⢎⣾⣿⣿⣿⣿⣿⣿⣷⣦⡀⠀⠀⠀⠀⠀⠈⠛⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣀⣴⡿⠃⠀⠀⠀⠀⠀⠾⠁⣸⢃⡾⠁⣾⡵⣿⣿⣿⣿⣿⣿⣿⣿⣿⢷⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣰⣟⣽⣿⣿⣿⣿⣿⡿⣸⣿⣿⣿⣿⣿⢟⣧⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⣤⣀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠰⠶⠾⠟⠛⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⢈⣉⣥⣴⣿⡟⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣯⣿⡄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+"⠀⠀⠀⠀⠀⠀⠀⠀⠀⢠⡿⣽⣿⡵⣿⣿⣿⡿⢡⣿⡿⣿⣿⣿⣯⢾⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⣦⣤⣀⣀⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣀⣀⣤⣴⣶⣿⣿⣿⣿⣿⡷⢎⣿⣿⣿⣿⣿⢶⣿⣿⣷⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣧⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+"⠀⠀⠀⠀⠀⠀⠀⠀⠀⢸⣿⣿⣯⣝⣿⣿⣿⢣⣿⣿⢫⣿⣿⣿⣯⣫⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⣶⣶⣶⡶⣶⠶⣶⢶⣶⣶⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣟⣧⣿⣿⣿⣿⣿⣻⢿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⢿⣿⣆⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+"⠀⠀⠀⠀⠀⠀⠀⠀⠀⣿⣻⣿⡱⢾⣿⣿⣧⡿⣏⢷⣿⣿⣿⣫⢷⣱⣿⣿⣿⣿⣿⣿⣿⣿⡿⠿⠿⠿⠿⠿⠟⠛⠛⠛⠿⠿⢿⣿⣟⣽⣿⢏⡴⣣⢞⡵⢫⣿⣽⡿⠞⢹⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡳⣿⣿⣿⣿⡷⣽⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣯⣿⣿⣷⣻⣿⣆⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+"⠀⠀⠀⠀⠀⠀⠀⠀⠀⢿⣿⣿⡽⣯⣿⣿⢫⡝⣯⣿⣿⣿⡟⣥⢞⣿⣿⢿⣿⣿⠃⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣼⣟⣿⣿⣣⢏⡴⢫⣾⠷⠛⠋⠁⠀⠀⢸⣿⣿⣿⣿⣿⣿⡿⠿⣿⣿⣗⣿⣿⣿⣿⡗⣽⣻⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣝⣿⣿⣽⣿⣿⣧⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠸⣿⣿⣞⡷⣛⢷⣻⢞⣷⣿⣿⣿⢎⡵⣿⣿⡟⢸⣿⣿⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢠⣿⣿⣟⣿⣿⣧⠿⠛⠉⠀⠀⠀⠀⠀⠀⠀⢸⣿⠈⣽⡿⠛⠁⠀⠀⢸⡿⣾⣿⣿⣿⣿⣟⢾⣹⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣯⣿⣻⣿⡷⣟⢿⣷⣄⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢻⣿⣿⡗⣯⢿⣽⢯⣿⣿⣿⡿⣫⢾⡟⣫⣥⣬⡻⣿⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣾⣿⢿⡟⠉⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⣻⡿⠋⠀⠀⠀⠀⠀⣿⣽⣿⣿⣿⣿⣿⣯⣿⣝⢾⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⣽⢿⡽⣯⢿⣿⣿⣦⡀⠀⠀⠀⠀⠀⠀⠀",
+"⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣠⣿⣳⣾⡿⣻⢞⣳⣿⣿⣿⢟⡵⠟⣼⣿⠉⠹⣿⣜⣤⣀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣸⡿⠿⠻⠇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢠⣾⠏⠀⠀⠀⠀⠀⠀⢸⣯⣾⣿⣿⣿⣿⣿⣷⣻⣾⡳⣿⣷⣴⣿⣿⡿⠟⣿⣿⣿⣿⣿⣿⣿⢾⣳⣟⣷⣻⢾⡻⣿⣷⣄⠀⠀⠀⠀⠀⠀",
+"⠀⠀⠀⠀⠀⠀⠀⠀⢀⡾⣯⢿⣽⣿⡟⣽⢫⣿⣿⣿⡟⣴⣿⠿⠿⢿⡀⢠⠿⠛⠉⢻⣷⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣿⠻⠷⣦⣤⣀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣴⡿⠁⠀⠀⠀⠀⠀⠀⠀⣿⣳⣿⣿⣿⣿⣿⣿⡷⣽⣿⡝⣯⣿⣿⠟⠋⣠⣴⣾⣿⣿⣿⣿⣿⣿⣿⣽⢯⡿⣿⣫⣟⣯⡿⣿⣦⠀⠀⠀⠀⠀",
+"⠀⠀⠀⠀⠀⠀⠀⣴⣿⣟⣷⣿⣿⡷⣛⣾⣻⣿⣿⣿⣇⢿⣧⣄⣀⣀⠀⠀⢀⣤⣴⣿⠟⠀⠀⠀⠀⠀⠀⠀⠀⠀⢸⡟⠀⠀⠀⠉⠛⠻⠿⣶⣶⣤⣤⣤⣤⣶⣾⠋⠀⠀⠀⠀⠀⠀⠀⠀⢸⣟⢽⣿⣿⣿⣿⣿⣿⣟⢾⣿⣟⡷⣻⣧⣴⢟⡯⣓⢼⣿⣿⣿⣿⣿⣿⣿⣞⡳⣟⢾⣷⣟⡷⣟⢿⣿⣧⡀⠀⠀⠀",
+"⠀⠀⠀⠀⠀⢀⣾⣿⣽⣿⣿⣿⢿⡵⣯⢾⣽⣿⣿⣿⡿⡔⢉⣿⡟⠁⢀⣆⠀⠈⢻⣧⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣿⠃⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣴⡟⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⣿⣣⣿⣿⣿⣟⣿⣿⣿⣯⣿⣿⣯⡟⣽⣿⡔⢯⠵⣭⢪⣿⣿⣿⣿⣿⣿⣿⣯⡝⣯⣿⣽⣿⣿⣽⢫⣝⢿⣧⡀⠀⠀",
+"⠀⠀⠀⠀⣠⣟⣿⣻⣾⣿⣿⡿⣫⢞⡷⣻⢾⣿⣿⣿⡃⢞⠈⣿⣧⣠⣾⡿⣷⣦⣾⠿⠀⠀⠀⠀⠀⠀⠀⠀⠀⢠⣿⣤⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣾⠏⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢰⣟⣵⣿⣿⣿⣟⣿⣿⣿⣷⣿⣿⣿⣟⣾⣿⣟⡣⣛⢶⣓⣿⣿⣿⣿⣿⣿⣿⣿⣟⣿⣻⣿⣿⣿⣿⣻⣟⣻⣻⣧⠀⠀",
+"⠂⠀⠀⣴⣿⣯⢿⣿⣿⣿⣿⢞⡵⣯⢾⣵⢺⣿⣿⡟⡅⢮⡑⣮⢹⡍⢡⣆⢰⣶⣶⡆⠀⠀⠀⠀⠀⠀⠀⠀⠀⢸⡟⠈⠙⠓⠒⠒⠐⠲⠶⠶⠶⢾⡿⠃⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣾⣯⣾⣿⣿⡷⣭⢿⣿⣿⣷⣽⣿⣿⣯⢾⣽⣿⡕⣭⠲⡱⣿⣿⣿⣿⣿⣿⣿⡷⣯⣿⣽⣯⣿⣿⣿⣿⣮⡷⣯⢿⣧⠀",
+"⠀⢀⣾⣟⣜⣳⣿⣿⣿⣿⣿⣻⣞⣷⣿⢶⢻⣿⠿⠛⡬⡣⣉⢾⣙⣏⢹⣿⢸⣿⣿⢇⣤⣄⣠⣴⣦⣄⠀⠀⠀⢸⡏⠀⠀⠀⠀⠀⠀⠀⠀⠀⢠⡿⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢰⣟⣷⣿⣿⣿⣟⣾⣻⣿⣿⣿⣾⣿⣿⣿⣻⢞⣿⣿⣵⣛⢜⢻⣿⣿⣿⣿⣿⣿⣿⣳⣿⣿⣿⢿⣿⣿⣿⣷⣟⣾⣻⣿⡇",
+"⢀⣾⡷⣽⢾⣿⣿⣿⣿⣿⣿⣽⣏⣟⣵⣶⣿⣶⣿⠿⣷⡱⢌⡯⣏⣯⡱⣿⡄⣿⡇⣿⡟⠛⣿⠋⢹⣿⡄⠀⠀⢸⡇⠀⠀⠀⠀⠀⠀⠀⠀⣰⡟⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣾⢯⡷⣿⣿⣿⣿⣿⣽⣿⣿⣿⣷⣿⣿⣿⣿⢾⡷⢿⣷⣭⢮⣹⣿⣿⣿⣿⣿⣿⣿⡵⣿⣿⣿⣿⣿⣿⣿⣿⣯⡷⣽⢾⣷",
+"⠸⣷⣛⢼⣻⣿⣿⣿⣿⣿⣿⡽⣯⠾⣿⡁⠈⠻⠁⢠⣿⣧⡡⢹⣼⢻⢜⢿⣧⠹⢣⣿⡿⠆⠀⠀⠛⠻⣿⡆⠀⢸⡇⠀⠀⠀⠀⠀⠀⠀⢰⡟⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣠⣿⣻⣟⣿⣿⣿⣻⣟⢮⣿⣿⣿⣿⣾⣿⣿⣿⣻⣽⣯⣿⣿⣦⣹⣿⣿⣿⣿⣿⣿⣿⣞⣿⣿⡷⣻⣿⣿⣿⣿⣯⢟⣽⣻⣿",
+"⠀⠹⣿⢾⣻⣿⣿⣿⣿⣿⣿⣿⡗⣰⣿⠟⠂⠀⠀⠀⠈⢹⣷⡌⠾⣿⣮⠮⣿⣦⠸⣷⣤⣶⡆⢘⣷⣾⠿⠃⠀⢸⡇⠀⠀⠀⠀⠀⠀⢠⡿⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣠⡴⣿⣿⣿⣷⢏⣿⣿⣿⡳⣿⣿⡻⣿⣿⣿⣿⣿⣿⣿⣽⣿⡷⣽⢾⡻⣿⣿⣿⣿⣿⣿⣿⣿⢯⣿⣿⣟⣽⣿⣿⣿⣿⣿⣫⢞⣵⣿",
+"⠀⠀⠘⢿⣝⣿⣿⣿⣿⣿⣿⣿⣥⠻⣷⣤⣶⡇⠀⣹⣿⠿⠋⢼⠓⣿⣯⡙⢾⣿⣧⡨⣭⡻⢷⣾⠿⠁⠀⠀⠀⢸⡇⠀⠀⠀⠀⠀⢀⣾⠁⠀⠀⠀⠀⠀⠀⠀⠀⣠⡴⣿⣿⣿⠟⢋⣩⣿⣫⣿⣿⣿⣟⢿⣿⣿⢿⣿⣿⣿⣿⣿⣿⣿⣺⣿⣯⣻⣝⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⢯⣿⣿",
+"⠀⠀⠀⠈⠻⣿⣿⣿⣿⣿⣿⣿⢮⡷⣮⣭⣙⢿⣶⣿⠃⡱⢎⠷⣋⢾⣿⣍⣶⡗⢝⢿⣝⣿⣷⣶⣶⣆⠀⠀⠀⢸⡇⠀⠀⠀⠀⠀⣼⠃⠀⠀⠀⠀⠀⠀⣠⣴⣿⣿⣿⠟⠋⣠⣴⡿⣟⢿⡷⣿⢿⣿⣿⠢⣿⣿⣻⣿⣿⣿⣿⣿⣿⣿⡷⣟⢿⣿⣾⡷⣿⢿⣿⣿⣿⣻⢾⣿⣿⣿⣿⢿⣿⣿⣿⣿⣿⡵⣫⣾⡏",
+"⠀⠀⠀⠀⠀⠙⢿⣿⣿⣿⣿⣿⣫⣝⣿⣿⣝⣳⣶⠠⡃⣕⢪⠛⡤⣣⣟⣯⢿⡇⢣⡙⢿⣯⡻⣿⣿⣿⣷⣄⠀⢸⡇⠀⠀⠀⠀⢰⡏⠀⠀⠀⠀⣠⣴⣿⣿⣿⡿⠛⣁⣴⢿⡟⣣⣛⣍⢻⣿⣯⣿⣝⣿⣟⢍⣿⡽⣯⣿⣿⣿⣿⣿⣿⣟⣯⣷⣿⣿⣿⣯⣻⣽⣿⡿⣽⣿⣿⣿⣿⡷⣿⣿⣿⣿⣿⣿⣟⣵⣿⠇",
+"⠀⠀⠀⠀⠀⠀⠈⠻⣿⣿⣿⣿⡵⢾⣿⣿⣮⡷⣿⡴⣩⢎⡱⣋⣦⡱⢘⡞⣿⣇⡳⣝⠦⡙⢿⣾⢿⣿⣿⡻⣧⡈⣿⠀⠀⠀⢠⡿⠀⢀⣀⣤⣾⣿⣿⡿⠟⣉⣤⡾⢋⠵⣑⢎⡱⣉⢶⡿⢛⣷⣽⢮⡿⣿⣷⣹⣿⣷⣽⣿⣿⣿⣿⣿⣿⡷⣽⢾⣷⣼⣿⣿⢾⡿⣿⣾⣿⣿⣿⣿⣿⣽⣿⣿⣿⣿⣿⣯⢾⡟⠀"
+].join('\n');
+
+/* ============================================================
+   hidden command catalog — for progressive discovery
+   ============================================================ */
+const SECRETS = {
+  'whoami':     { hint: 'who are you really?',                       found: false },
+  'fortune':    { hint: 'something to read between runs',            found: false },
+  'matrix':     { hint: 'a movie from 1999',                         found: false },
+  'coffee':     { hint: 'HTTP 418',                                  found: false },
+  'uname':      { hint: 'ask the OS about itself',                   found: false },
+  'ls -a':      { hint: 'see everything',                            found: false },
+  'nmap':       { hint: 'scan the host',                             found: false },
+  'ping':       { hint: 'are you there?',                            found: false },
+  'exploit':    { hint: 'for old times (you know)',                  found: false },
+  'glitch':     { hint: 'signal interference',                       found: false },
+  'xyzzy':      { hint: 'a classic adventure incantation',           found: false },
+  'tail':       { hint: 'tail -f something personal',                found: false },
+  'sudo rm -rf /': { hint: 'the most famous bad command',            found: false },
+  'konami':     { hint: '↑↑↓↓←→←→BA',                               found: false },
+  'reboot':     { hint: 'start over',                                found: false },
+};
+
+let secretsUnlocked = 0;
+let teaseShown = false;
+function markSecret(key) {
+  if (SECRETS[key] && !SECRETS[key].found) {
+    SECRETS[key].found = true;
+    secretsUnlocked++;
+    // tease once, around 3rd discovery
+    if (secretsUnlocked === 3 && !teaseShown) {
+      teaseShown = true;
+      setTimeout(() => {
+        const tease = document.createElement('div');
+        tease.className = 'output';
+        tease.innerHTML = `<p class="muted" style="font-family:var(--serif); font-style:italic; font-size:0.95rem;">you're finding these fast. there are more — try <span class="warn">secrets</span>.</p>`;
+        $history.appendChild(tease);
+        scrollDown();
+      }, 400);
+    }
+  }
+}
+
+function renderSecrets() {
+  const total = Object.keys(SECRETS).length;
+  const rows = Object.entries(SECRETS).map(([cmd, info]) => {
+    if (info.found) {
+      return `<div class="row"><span class="id" style="color:var(--fg);">✓</span><span class="nm">${esc(cmd)}</span><span class="nt" style="color:var(--fg-dim);">discovered</span></div>`;
+    } else {
+      return `<div class="row"><span class="id" style="color:var(--fg-mute);">·</span><span class="nm" style="color:var(--fg-mute);">???</span><span class="nt">${esc(info.hint)}</span></div>`;
+    }
+  }).join('');
+  const pct = Math.round((secretsUnlocked / total) * 100);
+  const closing = secretsUnlocked === total
+    ? `<p class="muted" style="font-family:var(--serif); font-style:italic; font-size:1.1rem; margin-top:1rem;">you got everything. impressive.</p>`
+    : `<p class="muted" style="margin-top:0.8rem; font-size:0.82rem;">${secretsUnlocked} / ${total} · keep poking.</p>`;
+  return `<div class="banner"><span class="slash">//</span> secrets</div>
+    <div class="subbanner">${secretsUnlocked}/${total} discovered <span class="dot">·</span> ${pct}%</div>
+    <div class="booklist">${rows}</div>${closing}`;
+}
+
+/* ============================================================
+   DOM helpers
+   ============================================================ */
+const $history = document.getElementById('history');
+const $input   = document.getElementById('cmd-input');
+const $screen  = document.getElementById('screen');
+const $inputLine = document.getElementById('inputLine');
+
+const esc = (s) => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+function getVal() { return $input.textContent || ''; }
+function setVal(v) {
+  $input.textContent = v;
+  const r = document.createRange(), s = window.getSelection();
+  r.selectNodeContents($input); r.collapse(false);
+  s.removeAllRanges(); s.addRange(r);
+}
+
+const PROMPT_HTML =
+  '<span class="prompt"><span class="user">seongwoo</span>' +
+  '<span class="host">@vkeod</span><span class="end">:</span>' +
+  '<span class="cwd">~</span><span class="sigil">$</span></span>';
+
+function printPromptLine(cmd) {
+  const r = document.createElement('div');
+  r.className = 'line';
+  r.innerHTML = PROMPT_HTML + ' <span class="cmd">' + esc(cmd) + '</span>';
+  $history.appendChild(r);
+}
+
+function printOutput(html) {
+  const r = document.createElement('div');
+  r.className = 'output';
+  r.innerHTML = html;
+  $history.appendChild(r);
+  return r;
+}
+
+function scrollDown() { $screen.scrollTop = $screen.scrollHeight; }
+
+/* ============================================================
+   renderers
+   ============================================================ */
+function renderLs(showHidden) {
+  const entries = Object.entries(FILES).filter(([n, f]) => showHidden || !f.hidden);
+  const rows = entries.map(([name, f]) =>
+    `<div class="row ${f.hidden ? 'hidden' : ''}" data-cmd="${name}">
+      <span class="id">${f.id}</span>
+      <span class="nm">${name}${f.hidden ? '' : '.md'}</span>
+      <span class="nt">${f.note}</span>
+    </div>`
+  ).join('');
+  let suffix = '';
+  if (!showHidden) {
+    suffix = '<p class="muted" style="margin-top:0.9rem; font-size:0.82rem;">nothing hidden here. <span class="mono" style="color:var(--amber)">ls -a</span>?</p>';
+  } else {
+    suffix = '<p class="muted" style="margin-top:0.9rem; font-size:0.82rem;">no hidden files. but there might be hidden <em>commands</em>.</p>';
+  }
+  return `<div class="banner"><span class="slash">//</span> index</div>
+    <div class="subbanner">${entries.length} files</div>
+    <div class="booklist">${rows}</div>${suffix}`;
+}
+
+/* ============================================================
+   command table
+   ============================================================ */
+function runCommand(raw) {
+  const t = raw.trim();
+  if (!t) return;
+  const parts = t.split(/\s+/);
+  const cmd = parts[0].toLowerCase();
+  const rest = parts.slice(1);
+  const flags = rest.filter(p => p.startsWith('-')).join('').replace(/-/g, '');
+  const args = rest.filter(p => !p.startsWith('-'));
+  const arg = args.join(' ');
+
+  // --- simple built-ins
+  if (cmd === 'clear') { $history.innerHTML = ''; return; }
+  if (cmd === 'pwd')   { printOutput(`/home/seongwoo`); return; }
+  if (cmd === 'date')  { printOutput(new Date().toString()); return; }
+  if (cmd === 'echo')  { printOutput(esc(arg)); return; }
+
+  if (cmd === 'help') {
+    return printOutput(`<div class="banner"><span class="slash">//</span> help</div>
+      <div class="subbanner">commands</div>
+      <div class="kvbox kv-rows">
+        <div><div class="k">ls</div>      <div class="v">list files · <span class="muted">flag -a to show hidden</span></div></div>
+        <div><div class="k">cat &lt;f&gt;</div> <div class="v">print a file</div></div>
+        <div><div class="k">clear</div>   <div class="v">wipe screen</div></div>
+        <div><div class="k">help</div>    <div class="v">this message</div></div>
+      </div>
+      <p class="muted" style="margin-top:1rem;">there might be more. poke around. <span class="mono muted" style="font-size:0.78rem;">(or try <span class="warn">secrets</span> once you've found some.)</span></p>`);
+  }
+
+  if (cmd === 'ls') {
+    const all = flags.includes('a');
+    if (all) markSecret('ls -a');
+    return printOutput(renderLs(all));
+  }
+
+  if (cmd === 'cat') {
+    if (!arg) return printOutput(`<span class="err">cat:</span> missing file operand. try <span class="warn">ls</span>.`);
+    const target = arg.replace(/\.md$/i, '').toLowerCase();
+    if (BODIES[target]) return printOutput(BODIES[target]());
+    return printOutput(`<span class="err">cat:</span> ${esc(arg)}: no such file.`);
+  }
+
+  // --- hidden / easter eggs ---
+  if (cmd === 'secrets' || cmd === 'cheat') {
+    return printOutput(renderSecrets());
+  }
+
+  if (t === 'sudo rm -rf /' || t === 'sudo rm -rf /*' || t === 'sudo rm -rf --no-preserve-root /') {
+    markSecret('sudo rm -rf /');
+    return runRmAnimation();
+  }
+  if (cmd === 'sudo') {
+    return printOutput(`<span class="err">sudo:</span> you are not in the sudoers file. this incident will be reported.`);
+  }
+  if (cmd === 'rm') {
+    return printOutput(`<span class="err">rm:</span> this is a read-only filesystem. nothing can be removed.`);
+  }
+  if (['vim','vi','nano','emacs'].includes(cmd)) {
+    return printOutput(`<span class="muted">no editors here. use your brain instead.</span>`);
+  }
+  if (['exit','logout'].includes(cmd)) {
+    return printOutput(`<span class="muted">there's no exit. you're stuck with me.</span>`);
+  }
+  if (cmd === 'cd') {
+    return printOutput(`<span class="muted">there's only here. you're already here.</span>`);
+  }
+  if (cmd === 'whoami') {
+    markSecret('whoami');
+    return printOutput(renderWhoami());
+  }
+  if (cmd === 'fortune') {
+    markSecret('fortune');
+    return printOutput(renderFortune());
+  }
+  if (cmd === 'coffee') {
+    markSecret('coffee');
+    return printOutput(`<pre style="font-family:var(--mono); color:var(--fg-hi); text-shadow:var(--glow); font-size:0.82rem; line-height:1.1;">         )  (
+        (   ) )
+         ) ( (
+     ______   )
+    |      |./
+    |      |/
+    |______|        <span class="muted">HTTP 418: I'm a teapot.</span>
+   \\________/</pre>`);
+  }
+  if (cmd === 'uname') {
+    markSecret('uname');
+    return printOutput(`vkeodOS 1.0 (freshman build) · ${esc(navigator.platform || 'unknown')} · kernel: curiosity-6.2.0`);
+  }
+  if (cmd === 'matrix') {
+    markSecret('matrix');
+    return runMatrix();
+  }
+
+  // --- hacker theme ---
+  if (cmd === 'nmap') {
+    markSecret('nmap');
+    const target = arg || 'seongwoo@vkeod';
+    return printOutput(`<pre class="mono" style="color:var(--fg); font-size:0.85rem; line-height:1.5; white-space:pre-wrap;">Starting Nmap 7.94 ( https://nmap.org ) at ${new Date().toISOString().slice(0,19)}
+Nmap scan report for ${esc(target)}
+Host is up (0.000ms latency — you're already inside).
+
+PORT      STATE     SERVICE          NOTE
+22/tcp    <span class="warn">open</span>      ssh              accepting quiet conversation
+80/tcp    <span class="warn">open</span>      curiosity        always listening
+443/tcp   filtered  papers           read-only from outside
+1337/tcp  <span class="warn">open</span>      ctf              occasionally active
+3000/tcp  closed    social-media     by choice
+8080/tcp  <span class="warn">open</span>      coffee           high throughput
+31337/tcp filtered  ego              not running here
+
+Nmap done: 1 host up, 7 ports scanned in 0.04 seconds</pre>`);
+  }
+
+  if (cmd === 'ping') {
+    markSecret('ping');
+    const host = arg || 'localhost';
+    return pingAnimation(host);
+  }
+
+  if (cmd === 'exploit') {
+    markSecret('exploit');
+    return runExploit(arg || 'CVE-2026-????');
+  }
+
+  // --- noise ---
+  if (cmd === 'glitch') {
+    markSecret('glitch');
+    document.body.style.transition = 'filter 0.1s';
+    let i = 0;
+    const tick = () => {
+      i++;
+      const hue = Math.random() * 360;
+      const shift = (Math.random() - 0.5) * 8;
+      document.body.style.filter = `hue-rotate(${hue}deg) contrast(${1 + Math.random()}) saturate(1.6)`;
+      document.body.style.transform = `translate(${shift}px, ${shift * 0.5}px)`;
+      if (i < 25) setTimeout(tick, 80 + Math.random() * 120);
+      else {
+        document.body.style.filter = '';
+        document.body.style.transform = '';
+      }
+    };
+    tick();
+    return printOutput(`<span class="err">&gt;&gt; signal lost. recovering.</span>`);
+  }
+
+  // --- personal ---
+  if (cmd === 'xyzzy') {
+    markSecret('xyzzy');
+    return printOutput(`<p class="muted" style="font-family:var(--serif); font-style:italic; font-size:1.1rem;">Nothing happens.</p>`);
+  }
+
+  if (cmd === 'tail' && (arg.includes('thoughts') || arg.includes('brain'))) {
+    markSecret('tail');
+    return runThoughts();
+  }
+
+  if (cmd === 'reboot') {
+    markSecret('reboot');
+    $history.innerHTML = '';
+    return boot();
+  }
+
+  // unknown
+  printOutput(`<span class="err">zsh:</span> command not found: ${esc(cmd)}. try <span class="warn">help</span>.`);
+}
+
+/* ============================================================
+   animation helpers for easter eggs
+   ============================================================ */
+async function pingAnimation(host) {
+  const container = printOutput(`<div class="mono" id="ping-out" style="color:var(--fg); font-size:0.9rem; line-height:1.5;"></div>`);
+  const out = container.querySelector('#ping-out');
+  out.innerHTML = `PING ${esc(host)} (127.0.0.1): 56 data bytes\n`;
+  scrollDown();
+
+  const total = 5;
+  for (let i = 0; i < total; i++) {
+    await sleep(700 + Math.random() * 300);
+    if (Math.random() < 0.25) {
+      out.innerHTML += `<span class="warn">Request timeout for icmp_seq ${i}</span>\n`;
+    } else {
+      const time = (15 + Math.random() * 50).toFixed(1);
+      out.innerHTML += `64 bytes from ${esc(host)}: icmp_seq=${i} ttl=64 time=${time} ms\n`;
+    }
+    scrollDown();
+  }
+  await sleep(400);
+  out.innerHTML += `\n--- ${esc(host)} ping statistics ---\n`;
+  out.innerHTML += `${total} packets transmitted, ${total} received, 0.0% packet loss\n`;
+  out.innerHTML += `round-trip min/avg/max = 15.3/32.1/68.4 ms\n`;
+  scrollDown();
+}
+
+async function runRmAnimation() {
+  const c = printOutput(`<div class="mono" id="rm-out" style="color:var(--red); font-size:0.88rem; line-height:1.4;"></div>`);
+  const out = c.querySelector('#rm-out');
+  const paths = [
+    '/home/seongwoo/projects',
+    '/home/seongwoo/papers',
+    '/home/seongwoo/.ssh',
+    '/var/log',
+    '/etc',
+    '/boot',
+    '/',
+  ];
+  for (const p of paths) {
+    await sleep(180 + Math.random() * 140);
+    out.innerHTML += `rm: removing <span class="warn">${esc(p)}</span>...\n`;
+    scrollDown();
+  }
+  await sleep(500);
+  out.innerHTML += `\n<span class="err">** SYSTEM FAILURE **</span>\n`;
+  scrollDown();
+  await sleep(700);
+  out.innerHTML += `\n<span class="muted" style="font-family:var(--serif); font-style:italic;">... just kidding. it's a static site. nothing here to delete.</span>\n`;
+  scrollDown();
+}
+
+async function runExploit(cve) {
+  const c = printOutput(`<div class="mono" id="exp-out" style="color:var(--fg); font-size:0.86rem; line-height:1.45;"></div>`);
+  const out = c.querySelector('#exp-out');
+  const steps = [
+    ['<span class="muted">[*]</span> Target acquired: <span class="warn">seongwoo@vkeod</span>', 400],
+    ['<span class="muted">[*]</span> Probing for vulnerability ' + esc(cve) + '...', 500],
+    ['<span class="muted">[+]</span> <span class="warn">vulnerable</span>: stack-based overconfidence detected', 600],
+    ['<span class="muted">[*]</span> Crafting payload...', 400],
+    ['<span class="muted">[*]</span> ' + ('NOP '.repeat(16)) + '\\x41\\x41\\x41\\x41 → EIP', 300],
+    ['<span class="muted">[*]</span> Launching exploit...', 600],
+    ['<span class="muted">[+]</span> <span class="warn">shell opened</span>', 400],
+    ['', 200],
+    ['<span class="err">privilege escalation failed:</span> user already knew what they were doing.', 500],
+  ];
+  for (const [line, wait] of steps) {
+    out.innerHTML += line + '\n';
+    scrollDown();
+    await sleep(wait);
+  }
+}
+
+let thoughtsActive = false;
+async function runThoughts() {
+  if (thoughtsActive) return;
+  thoughtsActive = true;
+
+  const thoughts = [
+    "why does every paper bury the interesting part in appendix C",
+    "coffee #3. it's only 2pm.",
+    "re-reading my own code from last week. who wrote this",
+    "if i rotate the activations first, maybe the outliers…",
+    "the answer was in the error message the whole time",
+    "should have written a test. should have written a test.",
+    "rubber duck on the desk is judging me",
+    "ok one more experiment then i'll sleep. (lie.)",
+    "maybe the baseline is wrong. that would explain a lot.",
+    "why is git behaving like this again",
+    "the abstract lied. section 4 is where the real work is.",
+    "what if i just... try 3-bit?",
+  ];
+
+  const c = printOutput(`<div class="mono" id="th-out" style="color:var(--fg-dim); font-size:0.88rem; line-height:1.5;">
+    <span class="muted">==&gt; tailing /var/log/thoughts (Ctrl+C or any key to stop)</span>
+  </div>`);
+  const out = c.querySelector('#th-out');
+
+  const stop = (e) => {
+    thoughtsActive = false;
+    out.innerHTML += `\n<span class="err">^C</span>\n<span class="muted">stopped.</span>`;
+    scrollDown();
+    document.removeEventListener('keydown', stop);
+  };
+  setTimeout(() => document.addEventListener('keydown', stop), 300);
+
+  while (thoughtsActive) {
+    await sleep(900 + Math.random() * 1400);
+    if (!thoughtsActive) break;
+    const th = thoughts[Math.floor(Math.random() * thoughts.length)];
+    const ts = new Date().toTimeString().slice(0,8);
+    out.innerHTML += `\n<span class="muted">[${ts}]</span> ${esc(th)}`;
+    scrollDown();
+  }
+}
+
+/* ============================================================
+   input handling
+   ============================================================ */
+const hist = [];
+let histIdx = -1;
+
+function submit() {
+  const v = getVal();
+  printPromptLine(v);
+  runCommand(v);
+  if (v.trim()) { hist.push(v); histIdx = hist.length; }
+  setVal('');
+  scrollDown();
+}
+
+function complete() {
+  const v = getVal();
+  if (!v.trim()) return;
+  const parts = v.split(/\s+/);
+
+  if (parts[0] === 'cat' && parts.length === 2) {
+    const p = parts[1].toLowerCase();
+    const names = Object.keys(FILES);
+    const m = names.filter(n => n.toLowerCase().startsWith(p) || (n + '.md').toLowerCase().startsWith(p));
+    if (m.length === 1) { setVal('cat ' + m[0]); return; }
+    if (m.length > 1) {
+      printPromptLine(getVal());
+      printOutput(m.map(n => esc(n)).join('   '));
+      scrollDown();
+    }
+    return;
+  }
+
+  const all = ['help','ls','cat','clear','pwd','date','echo','whoami','fortune','coffee','uname','matrix','reboot','nmap','ping','exploit','glitch','xyzzy','tail','sudo','secrets'];
+  const m = all.filter(c => c.startsWith(v.toLowerCase()));
+  if (m.length === 1) setVal(m[0]);
+  else if (m.length > 1) {
+    printPromptLine(getVal());
+    printOutput(m.join('   '));
+    scrollDown();
+  }
+}
+
+$input.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter')      { e.preventDefault(); submit(); }
+  else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    if (hist.length && histIdx > 0) { histIdx--; setVal(hist[histIdx]); }
+  }
+  else if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    if (hist.length && histIdx < hist.length - 1) { histIdx++; setVal(hist[histIdx]); }
+    else { histIdx = hist.length; setVal(''); }
+  }
+  else if (e.key === 'Tab')   { e.preventDefault(); complete(); }
+  else if (e.key === 'l' && e.ctrlKey) { e.preventDefault(); $history.innerHTML = ''; }
+});
+
+$input.addEventListener('paste', (e) => {
+  e.preventDefault();
+  const text = (e.clipboardData || window.clipboardData).getData('text/plain');
+  const clean = text.replace(/[\r\n]+/g, ' ');
+  document.execCommand('insertText', false, clean);
+});
+
+document.addEventListener('click', (e) => {
+  const row = e.target.closest('.row[data-cmd]');
+  if (row) { setVal('cat ' + row.dataset.cmd); submit(); return; }
+  if (window.getSelection().toString()) return;
+  if (e.target.tagName === 'A') return;
+  $input.focus({ preventScroll: true });
+});
+
+/* ============================================================
+   Konami code
+   ============================================================ */
+const KONAMI = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+let konBuf = [];
+document.addEventListener('keydown', (e) => {
+  konBuf.push(e.key);
+  if (konBuf.length > KONAMI.length) konBuf.shift();
+  if (konBuf.join(',') === KONAMI.join(',')) {
+    markSecret('konami');
+    document.body.style.transition = 'filter 0.5s';
+    document.body.style.filter = 'hue-rotate(90deg) saturate(2)';
+    setTimeout(() => document.body.style.filter = '', 3000);
+    konBuf = [];
+    printOutput(`<span class="warn">&gt; hmm. colors?</span>`);
+    scrollDown();
+  }
+});
+
+/* ============================================================
+   matrix overlay
+   ============================================================ */
+function runMatrix() {
+  const overlay = document.getElementById('matrix-overlay');
+  const canvas  = document.getElementById('matrix-canvas');
+  const ctx     = canvas.getContext('2d');
+  overlay.classList.add('active');
+
+  const resize = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; };
+  resize();
+
+  const chars = 'アイウエオカキクケコｱｲｳｴｵ0123456789ABCDEFXZ@#$%&';
+  const fs = 16;
+  const cols = Math.floor(canvas.width / fs);
+  const drops = Array(cols).fill(1);
+  let raf;
+
+  const draw = () => {
+    ctx.fillStyle = 'rgba(0,0,0,0.08)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#6bd489';
+    ctx.font = `${fs}px JetBrains Mono`;
+    for (let i = 0; i < drops.length; i++) {
+      const ch = chars[Math.floor(Math.random() * chars.length)];
+      ctx.fillText(ch, i * fs, drops[i] * fs);
+      if (drops[i] * fs > canvas.height && Math.random() > 0.975) drops[i] = 0;
+      drops[i]++;
+    }
+    raf = requestAnimationFrame(draw);
+  };
+  draw();
+
+  const stop = () => {
+    cancelAnimationFrame(raf);
+    overlay.classList.remove('active');
+    window.removeEventListener('resize', resize);
+    document.removeEventListener('keydown', stop);
+    overlay.removeEventListener('click', stop);
+    $input.focus({ preventScroll: true });
+  };
+  window.addEventListener('resize', resize);
+  setTimeout(() => {
+    document.addEventListener('keydown', stop);
+    overlay.addEventListener('click', stop);
+  }, 100);
+}
+
+/* ============================================================
+   boot sequence
+   ============================================================ */
+async function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+async function boot() {
+  $inputLine.style.visibility = 'hidden';
+
+  const lines = [
+    ['0.000000', 'vkeodOS kernel v1.0 loading...'],
+    ['0.142',    'mounting <span class="ok">/home/seongwoo</span> ... <span class="ok">ok</span>'],
+    ['0.281',    'loading user profile ... <span class="ok">ok</span>'],
+    ['0.384',    'starting <span class="ok">curiosity</span> daemon ... <span class="ok">ok</span>'],
+    ['0.512',    'network: <span class="ok">up</span>'],
+    ['0.613',    'all systems nominal.'],
+  ];
+
+  for (const [ts, txt] of lines) {
+    const row = document.createElement('div');
+    row.className = 'line bootline';
+    row.innerHTML = `<span class="ts">[ ${ts.padStart(8)} ]</span> ${txt}`;
+    $history.appendChild(row);
+    scrollDown();
+    await sleep(110 + Math.random() * 80);
+  }
+  await sleep(300);
+
+  printOutput(`
+    <p style="font-family:var(--serif); font-style:italic; font-size:1.15rem; color:var(--fg-hi); text-shadow:var(--glow-hi); margin-bottom:0.4rem;">
+      Welcome to <em>seongwoo@vkeod</em>.
+    </p>
+    <p class="muted" style="font-family:var(--serif); font-size:0.95rem;">
+      type <span class="warn">ls</span> to see files, or <span class="warn">help</span>.
+    </p>
+  `);
+
+  $inputLine.style.visibility = 'visible';
+  $input.focus({ preventScroll: true });
+  scrollDown();
+}
+
+boot();
+</script>
+</body>
+</html>
